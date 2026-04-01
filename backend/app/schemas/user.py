@@ -27,3 +27,8 @@ class UserUpdate(BaseModel):
     email: str | None = None
     password: str | None = None
     role: str | None = None
+
+class UserLogin(BaseModel):
+    email: str
+    password: str
+

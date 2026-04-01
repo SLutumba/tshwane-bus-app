@@ -1,8 +1,17 @@
 from sqlalchemy.orm import Session
 from app.models.user import User
+from app.core.security import hash_password, verify_password
 
-def create_user(db: Session, name: str, email: str, password_hash: str, role: str ):
-    user = User(name=name, email=email, password_hash=password_hash, role=role)
+def create_user(db: Session, name: str, email: str, password: str, role: str ):
+    
+    hashed_password = hash_password(password)
+
+    user = User(
+        name=name, 
+        email=email, 
+        password_hash=hashed_password, 
+        role=role
+    )
     db.add(user)
     db.commit()
     db.refresh(user)
@@ -33,4 +42,15 @@ def update_user(db: Session, user_id: int, name: str | None = None, email: str |
         user.role = role
     db.commit()
     db.refresh(user)
+    return user
+
+def authenticate_user(db: Session, email: str, password: str):
+    user = db.query(User).filter(User.email == email).first()
+
+    if not user:
+        return None
+
+    if not verify_password(password, user.password_hash):
+        return None
+    
     return user
