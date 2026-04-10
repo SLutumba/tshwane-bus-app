@@ -10,8 +10,6 @@ from app.models.user import User
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="users/login")
 
-BLACKLISTED_TOKENS = set()
-
 def get_db():
     db = SessionLocal()
     try:

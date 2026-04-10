@@ -1,7 +1,10 @@
+from app.core.base_class import Base
+
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, declarative_base
-import os
+
 from dotenv import load_dotenv
+import os
 
 load_dotenv()
 
@@ -19,5 +22,3 @@ engine = create_engine(
     max_overflow=10
 )
 SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
-
-Base = declarative_base()

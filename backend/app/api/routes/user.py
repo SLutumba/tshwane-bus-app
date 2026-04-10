@@ -5,10 +5,10 @@ from jose import jwt, JWTError
 from app.core.security import SECRET_KEY, ALGORITHM, create_access_token
 
 from app.schemas.user import *
-from app.api.deps import get_db, get_current_user, get_admin_user, BLACKLISTED_TOKENS
+from app.api.deps import get_db, get_current_user, get_admin_user
 from app.core.security import create_access_token, create_refresh_token
 from app.core.redis import redis_client
-import app.services.user as crud
+import app.services.user as user_service
 
 router = APIRouter(
     prefix="/users",
@@ -17,28 +17,28 @@ router = APIRouter(
 
 @router.post("/create_user", response_model=UserResponse)
 def create_user(user: UserCreate, db: Session = Depends(get_db)):
-    return crud.create_user(db, user.name, user.email, user.password, user.role)
+    return user_service.create_user(db, user.name, user.email, user.password, user.role)
 
 @router.get("/get_users", response_model=list[UserResponse])
 def get_users(
     db: Session = Depends(get_db),
     admin = Depends(get_admin_user)):
-    return crud.get_users(db)
+    return user_service.get_users(db)
 
 @router.delete("/delete_user",response_model=UserDeleteResponse)
 def delete_user(user: UserDelete,
                 db: Session = Depends(get_db),
                 admin = Depends(get_admin_user)
                 ):
-    return UserDeleteResponse(success=crud.delete_user(db, user.id))
+    return UserDeleteResponse(success=user_service.delete_user(db, user.id))
 
 @router.post("/update_user", response_model=UserResponse)
 def update_user(user: UserUpdate, db: Session = Depends(get_current_user)):
-    return crud.update_user(db, user.id, user.name, user.email, None, user.role)
+    return user_service.update_user(db, user.id, user.name, user.email, None, user.role)
 
 @router.post("/login")
 def login(user: UserLogin, db: Session = Depends(get_db)):
-    db_user = crud.authenticate_user(db, user.email, user.password)
+    db_user = user_service.authenticate_user(db, user.email, user.password)
 
     if not db_user:
         raise HTTPException(status_code=401, detail="Invalid credentials")
