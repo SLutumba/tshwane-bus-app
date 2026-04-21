@@ -1,6 +1,8 @@
 from sqlalchemy.orm import Session
 from app.models.bus import Bus
 from app.schemas.bus import BusCreate
+from app.models.stop import Stop
+from app.utils.distance import haversine
 
 def create_bus(db: Session, bus: BusCreate):
     db_bus = Bus(**bus.dict())
@@ -14,3 +16,40 @@ def get_buses(db: Session):
 
 def get_bus(db: Session, bus_id: int):
     return db.query(Bus).filter(Bus.id == bus_id).first()
+
+def get_nearest_bus_to_stop(db: Session, stop_id: int):
+    stop = db.query(Stop).filter(Stop.id == stop_id).first()
+
+    if not stop:
+        return None
+    
+    buses = db.query(Bus).all()
+
+    closest_bus = None
+    min_distance = float("inf")
+
+    for bus in buses:
+        if bus.latitude is None or bus.longitude is None:
+            continue
+
+        distance = haversine(
+            bus.latitude,
+            bus.longitude,
+            stop.latitude,
+            stop.longitude
+        )
+
+        if distance < min_distance:
+            min_distance = distance
+            closest_bus = bus
+
+    if not closest_bus:
+        return None
+    
+    eta = (min_distance / 40) * 60 # km/h -> minutes
+
+    return {
+        "bus": closest_bus,
+        "distance_km": min_distance,
+        "eta_minutes": eta
+    }

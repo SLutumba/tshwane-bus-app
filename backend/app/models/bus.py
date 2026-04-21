@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, ForeignKey
+from sqlalchemy import Column, Integer, String, ForeignKey, Float
 from sqlalchemy.orm import relationship
 from app.core.base_class import Base
 
@@ -10,3 +10,6 @@ class Bus(Base):
 
     route_id = Column(Integer, ForeignKey("routes.id"))
     route = relationship("Route", back_populates="buses")
+
+    latitude = Column(Float, nullable=True)
+    longitude = Column(Float, nullable=True)
