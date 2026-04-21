@@ -8,6 +8,8 @@ class BusCreate(BaseModel):
 class BusResponse(BaseModel):
     id: int
     plate_number: str
+    latitude: float | None
+    longitude: float | None
     route: RouteResponse
 
     class Config:
