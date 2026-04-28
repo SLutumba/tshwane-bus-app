@@ -48,8 +48,17 @@ def get_nearest_bus_to_stop(db: Session, stop_id: int):
     
     eta = (min_distance / 40) * 60 # km/h -> minutes
 
+    if not closest_bus:
+        return None
+
     return {
-        "bus": closest_bus,
+        "bus": {
+            "id": closest_bus.id,
+            "latitude": closest_bus.latitude,
+            "longitude": closest_bus.longitude,
+            "plate_number": closest_bus.plate_number,
+            "route_id": closest_bus.route_id
+        },
         "distance_km": min_distance,
         "eta_minutes": eta
-    }
+    } # to be changed to a Pydantic model in future
