@@ -16,7 +16,7 @@ router = APIRouter(
 def create_bus(route: BusCreate, db: Session = Depends(get_db)):
     return bus_service.create_bus(db, route)
 
-@router.get("/buses", response_model=list[BusResponse])
+@router.get("/", response_model=list[BusResponse])
 def get_buses(db: Session = Depends(get_db)):
     return bus_service.get_buses(db)
 
