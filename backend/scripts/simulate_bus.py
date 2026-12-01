@@ -1,6 +1,7 @@
 import asyncio
 import websockets
 import json
+from getpass import getpass
 
 # Target stop
 TARGET_LAT = -25.7479
@@ -9,7 +10,8 @@ TARGET_LON = 28.2293
 async def simulate_bus():
     uri = "ws://localhost:8000/ws/bus/1"
 
-    async with websockets.connect(uri) as websocket:
+    token = getpass("Admin access token: ")
+    async with websockets.connect(uri, additional_headers={"Authorization": f"Bearer {token}"}) as websocket:
         lat = -25.80
         lon = 28.20
 

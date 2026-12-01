@@ -5,7 +5,7 @@ from app.models.stop import Stop
 from app.utils.distance import haversine
 
 def create_bus(db: Session, bus: BusCreate):
-    db_bus = Bus(**bus.dict())
+    db_bus = Bus(**bus.model_dump())
     db.add(db_bus)
     db.commit()
     db.refresh(db_bus)
@@ -48,9 +48,6 @@ def get_nearest_bus_to_stop(db: Session, stop_id: int):
     
     eta = (min_distance / 40) * 60 # km/h -> minutes
 
-    if not closest_bus:
-        return None
-
     return {
         "bus": {
             "id": closest_bus.id,
@@ -62,3 +59,14 @@ def get_nearest_bus_to_stop(db: Session, stop_id: int):
         "distance_km": min_distance,
         "eta_minutes": eta
     } # to be changed to a Pydantic model in future
+
+
+
+def update_location(db: Session, bus_id: int, latitude: float, longitude: float) -> bool:
+    bus = db.get(Bus, bus_id)
+    if bus is None:
+        return False
+    bus.latitude = latitude
+    bus.longitude = longitude
+    db.commit()
+    return True

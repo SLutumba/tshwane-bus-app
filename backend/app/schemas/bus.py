@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 from app.schemas.route import RouteResponse
 
 class BusCreate(BaseModel):
@@ -12,5 +12,4 @@ class BusResponse(BaseModel):
     longitude: float | None
     route: RouteResponse
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)

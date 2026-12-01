@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 from typing import List
 from app.schemas.stop import StopResponse
 
@@ -11,6 +11,4 @@ class RouteResponse(BaseModel):
     name: str
     stops: List[StopResponse]
 
-    class Config:
-        from_attributes = True # what is this?
-        
+    model_config = ConfigDict(from_attributes=True)
