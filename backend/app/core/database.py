@@ -1,7 +1,7 @@
 from app.core.base_class import Base
 
 from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker, declarative_base
+from sqlalchemy.orm import sessionmaker
 
 from dotenv import load_dotenv
 import os
@@ -9,6 +9,8 @@ import os
 load_dotenv()
 
 DATABASE_URL = os.getenv("DATABASE_URL")
+if not DATABASE_URL:
+    raise RuntimeError("Set DATABASE_URL to the database connection string")
 
 # Ensure the URL uses psycopg2 driver
 if DATABASE_URL and DATABASE_URL.startswith("postgresql://"):

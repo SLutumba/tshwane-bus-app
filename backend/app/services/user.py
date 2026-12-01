@@ -54,3 +54,6 @@ def authenticate_user(db: Session, email: str, password: str):
         return None
     
     return user
+
+def get_user(db: Session, user_id: int):
+    return db.get(User, user_id)

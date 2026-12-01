@@ -1,10 +1,10 @@
+import os
+from getpass import getpass
 import requests
 import time
 
 BASE_URL = "http://localhost:8000"
 
-EMAIL = "shekinahl@gmail.com"
-PASSWORD = "secret123"
 
 
 class APIClient:
@@ -16,8 +16,10 @@ class APIClient:
     def login(self, email, password):
         res = requests.post(
             f"{BASE_URL}/users/login",
-            json={"email": email, "password": password}
+            json={"email": email, "password": password},
+            timeout=10
         )
+        res.raise_for_status()
         data = res.json()
 
         self.access_token = data["access_token"]
@@ -137,7 +139,7 @@ if __name__ == "__main__":
     client = APIClient()
 
     # 🔐 Login
-    client.login(EMAIL, PASSWORD)
+    client.login(os.environ["TSHWANE_DEMO_EMAIL"], getpass("Demo password: "))
 
     # 🧪 Example flow
 

@@ -1,30 +1,36 @@
+import asyncio
+import logging
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
-from app.core.database import engine
-from app.core.base_class import Base
-from app.api.routes import user, routes, stop, bus
-from app.api.routes import ws
 from sqlalchemy.exc import OperationalError
+from starlette.concurrency import run_in_threadpool
 
-import time
+from app.api.routes import bus, routes, stop, user, ws
+from app.core.base_class import Base
+from app.core.database import engine
 
-app = FastAPI()
+logger = logging.getLogger(__name__)
 
-@app.on_event("startup")
-def startup():
-    max_retries = 5
-    retry_delay = 2
 
-    for i in range(max_retries):
-        try:
-            Base.metadata.create_all(bind=engine)
-            print("✅ Database connected!")
-            break
-        except OperationalError:
-            print(f"⏳ DB not ready... retrying ({i+1}/{max_retries})")
-            time.sleep(retry_delay)
-    else:
-        print("❌ Could not connect to the database.")
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    try:
+        for attempt in range(5):
+            try:
+                await run_in_threadpool(Base.metadata.create_all, engine)
+                break
+            except OperationalError:
+                if attempt == 4:
+                    raise
+                logger.warning("Database unavailable, retrying startup")
+                await asyncio.sleep(2)
+        yield
+    finally:
+        await run_in_threadpool(engine.dispose)
 
+
+app = FastAPI(lifespan=lifespan)
 app.include_router(user.router)
 app.include_router(routes.router)
 app.include_router(stop.router)

@@ -9,5 +9,7 @@ redis_client = redis.Redis(
     host=REDIS_HOST,
     port=REDIS_PORT,
     db=REDIS_DB,
-    decode_responses=True
+    decode_responses=True,
+    socket_connect_timeout=2,
+    socket_timeout=2,
 )

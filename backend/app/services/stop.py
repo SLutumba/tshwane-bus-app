@@ -4,7 +4,7 @@ from app.schemas.stop import StopCreate
 from app.utils.distance import haversine
 
 def create_stop(db: Session, stop: StopCreate):
-    db_stop = Stop(**stop.dict())
+    db_stop = Stop(**stop.model_dump())
     db.add(db_stop)
     db.commit()
     db.refresh(db_stop)
@@ -21,16 +21,16 @@ def get_nearest_stop(db: Session, lat: float, lon: float):
     min_distance = float("inf")
 
     for stop in stops:
-        print("User", lat, lon)
-        print("Stop", stop.latitude, stop.longitude)
         distance = haversine(lat, lon, stop.latitude, stop.longitude)
-        print("distance", distance)
-        eta = estimate_eta(distance)
         if distance < min_distance:
             min_distance = distance
             closest_stop = stop
 
-    return { "stop": closest_stop,
-             "distance_km": distance,  
-             "eta_minutes": eta
-            }
+    if closest_stop is None:
+        return None
+
+    return {
+        "stop": closest_stop,
+        "distance_km": min_distance,
+        "eta_minutes": estimate_eta(min_distance),
+    }
