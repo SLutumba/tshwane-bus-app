@@ -18,3 +18,20 @@ jobs:
           python-version: '3.13'
       - run: python -m pip install -r requirements-dev.txt
       - run: python -m pytest -q tests
+
+  compose-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start PostgreSQL, Redis and the API
+        run: |
+          umask 077
+          python3 -c 'import secrets; print("POSTGRES_PASSWORD=" + secrets.token_hex(24)); print("SECRET_KEY=" + secrets.token_hex(32))' > .env
+          docker compose up --build -d
+          curl --fail --silent --show-error --retry 15 --retry-delay 2 --retry-connrefused --max-time 5 http://127.0.0.1:8000/openapi.json --output /dev/null
+      - name: Verify registration, token rotation and live ETA
+        run: docker compose exec -T backend python - < backend/scripts/compose_smoke.py
+      - name: Stop test containers
+        if: always()
+        run: docker compose down --volumes
